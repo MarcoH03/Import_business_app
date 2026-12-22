@@ -72,7 +72,7 @@
     <figure class="ios"><img src="../preview/ios/10-encargos.png" alt=""><figcaption><span class="os i">iPhone</span>Encargos</figcaption></figure>
     <figure><img src="../preview/android/51-informes-negocios.png" alt=""><figcaption><span class="os a">Android</span>Informes</figcaption></figure>
   </div>
-  <div class="meta">Versión 1.2.4 · Dirección de la app: <b>https://marcoh03.github.io/Import_business_app/</b><br>Las capturas usan datos inventados.</div>
+  <div class="meta">Versión 1.2.5 · Dirección de la app: <b>https://marcoh03.github.io/Import_business_app/</b><br>Las capturas usan datos inventados.</div>
 </div>
 
 <section style="break-before:auto">
@@ -404,7 +404,7 @@
       <h3 style="margin-top:0">Gastos del negocio</h3>
       <p><span class="k">+ Nuevo gasto</span> (o «Gasto» en Inicio): categoría (recargas, transporte, embalaje, comisiones del banco…; <span class="k">+ Nueva</span> crea otra), importe, con qué se pagó, la fecha y <b>de qué negocio es</b>: Encargos, Remesas o <b>Los dos</b> (se reparte a medias).</p>
       <h3>Trabajadores</h3>
-      <p>En <span class="k">Pagos → Trabajadores e inversionistas</span> añade a quienes trabajan para el negocio (mensajero, ayudante…). <span class="k">Pagar</span> anota cada pago: a quién, cuánto, con qué cuenta, para qué negocio trabajó y un detalle («semana del 1 al 7»). Los pagos se restan de la ganancia neta del negocio elegido.</p>
+      <p>En <span class="k">Pagos → Trabajadores e inversionistas</span> añade a quienes trabajan para el negocio (mensajero, ayudante…). <span class="k">Pagar</span> anota cada pago: a quién, cuánto, con qué cuenta, para qué negocio trabajó y un detalle («semana del 1 al 7»). Los pagos se restan <b>una sola vez</b> de la ganancia neta total, no de la de cada negocio; «para qué negocio» queda como dato.</p>
     </div>
     <div class="pair">
       <figure><img src="../preview/android/42-nuevo-gasto.png" alt=""><figcaption><span class="os a">Android</span>Nuevo gasto</figcaption></figure>
@@ -465,15 +465,16 @@
   <div class="split">
     <div class="txt">
       <h3 style="margin-top:0">De lo cobrado a la ganancia neta</h3>
-      <p><b>Encargos</b>: lo cobrado por los encargos que terminaron de pagarte en el periodo (aunque no se hayan entregado) − productos − lo pagado por su envío en los vuelos = ganancia de los encargos (con cuánto vino de las libras, del % y de otros cargos); − gastos y trabajadores de encargos − la mitad de lo compartido = <b>ganancia neta de encargos</b>.</p>
-      <p><b>Remesas</b>: entregado en efectivo, recibido en la tarjeta, comisiones − costo de las entregas − gastos y trabajadores de remesas − la mitad de lo compartido = <b>ganancia neta de remesas</b>.</p>
+      <p><b>Encargos</b>: lo cobrado por los encargos que terminaron de pagarte en el periodo (aunque no se hayan entregado) − productos − lo pagado por su envío en los vuelos = ganancia de los encargos (con cuánto vino de las libras, del % y de otros cargos); − gastos de encargos − la mitad de los gastos compartidos = <b>ganancia neta de encargos</b>.</p>
+      <p><b>Remesas</b>: entregado en efectivo, recibido en la tarjeta, comisiones − costo de las entregas − gastos de remesas − la mitad de los gastos compartidos = <b>ganancia neta de remesas</b>.</p>
+      <p><b>Pagos a trabajadores</b>: una sección aparte con lo pagado a cada persona. No se restan de la ganancia de cada negocio, para que veas cuán rentable es cada uno: <b>ganancia neta de encargos + ganancia neta de remesas − pagos = ganancia neta de los dos negocios</b>.</p>
       <h3>Tiempos de llegada</h3>
       <p>Media de días de <b>compra → almacén</b> (y por cada tienda), <b>almacén → Cuba</b> y <b>envío → Cuba</b> para el aéreo y el marítimo por separado, y el total. Con 3 o más encargos de una tienda (o envíos de un método), la app usa estos tiempos reales para calcular las llegadas previstas.</p>
       <p>En la tarjeta de Encargos se ve además cuántos encargos y libras fueron por <b>aéreo</b> y por <b>marítimo</b> y la ganancia de cada uno.</p>
     </div>
     <div class="pair">
       <figure><img src="../preview/android/51-informes-negocios.png" alt=""><figcaption><span class="os a">Android</span>Encargos y remesas</figcaption></figure>
-      <figure class="ios"><img src="../preview/ios/52-informes-tiempos.png" alt=""><figcaption><span class="os i">iPhone</span>Tiempos de llegada</figcaption></figure>
+      <figure class="ios"><img src="../preview/ios/51b-informes-pagos.png" alt=""><figcaption><span class="os i">iPhone</span>Pagos a trabajadores</figcaption></figure>
     </div>
   </div>
 </section>

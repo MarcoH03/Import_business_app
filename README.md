@@ -11,7 +11,8 @@ Web app para el negocio de **encargos de compras por internet con envío a Cuba*
 **Manual de uso (Android y iPhone):** [manual/Manual-Import-Business.pdf](manual/Manual-Import-Business.pdf)
 **Capturas:** [`preview/android/`](preview/android/) y [`preview/ios/`](preview/ios/)
 
-**Versión actual: 1.2.4.** Novedades:
+**Versión actual: 1.2.5.** Novedades:
+- Los **pagos a trabajadores** van en una sección aparte de Informes: se restan una sola vez de la ganancia neta total, no de la de cada negocio.
 - **Cuadre del dinero** (en Dinero): lo que hay + lo que te deben − lo aportado = ganancia acumulada, con el desglose de dónde sale.
 - Un encargo cuenta su ganancia cuando ya está comprado y **cobrado del todo**, aunque no se haya entregado.
 - La ganancia de cada vuelo es lo cobrado − los productos − lo pagado de verdad por el vuelo.
