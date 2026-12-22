@@ -289,6 +289,7 @@ export function payrollEditor(id = null, prefill = {}) {
       ${seg('account', Object.entries(ACCOUNTS), d.account)}
       <div class="lbl">¿Para qué negocio trabajó?</div>
       ${seg('biz', BIZ_CHOICES, d.biz)}
+      <div class="tf-help">Solo como dato: el pago se resta de la ganancia neta total, no de la de cada negocio.</div>
       ${tf('Fecha', `<input class="inp" type="date" data-bind="date" value="${d.date}">`)}
       ${tf('Detalle (opcional)', inp('note', d.note, 'placeholder="Ej. semana del 1 al 7, 5 entregas"'))}
     </div>`,

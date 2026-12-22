@@ -90,7 +90,7 @@ function viewInicio() {
     </div>` : ''}
     ${secTitle('Hoy')}
     <div class="kpis">
-      <div class="kpi"><span>Ganancia neta</span><b class="${st.net < 0 ? 'red-t' : ''}">${usd(st.net)}</b><small class="dim">Encargos ${usd(st.netE)} · Remesas ${usd(st.netR)}</small></div>
+      <div class="kpi"><span>Ganancia neta</span><b class="${st.net < 0 ? 'red-t' : ''}">${usd(st.net)}</b><small class="dim">Encargos ${usd(st.netE)} · Remesas ${usd(st.netR)}${st.payroll ? ` · Pagos −${usd(st.payroll)}` : ''}</small></div>
       <div class="kpi"><span>Entró hoy</span><b>${usd(st.income.efectivo + st.income.tarjeta)}</b><small class="dim">Efectivo ${usd(st.income.efectivo)} · Tarjeta ${usd(st.income.tarjeta)}</small></div>
     </div>
     ${closed && closureOutdated(d)
@@ -102,6 +102,7 @@ function viewInicio() {
     <button class="card month-card" data-act="goReports">
       ${kv('Encargos', usd(mo.netE), mo.netE < 0 ? 'red' : '')}
       ${kv('Remesas', usd(mo.netR), mo.netR < 0 ? 'red' : '')}
+      ${mo.payroll ? kv('− Pagos a trabajadores', usd(mo.payroll)) : ''}
       <div class="divider"></div>
       ${kv('Ganancia neta', usd(mo.net), mo.net < 0 ? 'red big' : 'green big')}
     </button>
@@ -345,15 +346,16 @@ function viewInformes() {
       <div class="kpi hero-kpi ${st.net < 0 ? 'neg' : ''}"><span>Ganancia neta de los dos negocios</span><b>${usd(st.net)}</b></div>
       <div class="kpi"><span>Encargos</span><b class="${st.netE < 0 ? 'red-t' : ''}">${usd(st.netE)}</b><small class="dim">${plural(E.count, 'cobrado', 'cobrados')}</small></div>
       <div class="kpi"><span>Remesas</span><b class="${st.netR < 0 ? 'red-t' : ''}">${usd(st.netR)}</b><small class="dim">${plural(R.count, 'entregada', 'entregadas')}</small></div>
+      ${st.payroll ? `<div class="kpi"><span>Pagos a trabajadores</span><b class="red-t">−${usd(st.payroll)}</b><small class="dim">se restan solo del total</small></div>` : ''}
       <div class="kpi"><span>Entró en efectivo</span><b>${usd(st.income.efectivo)}</b></div>
       <div class="kpi"><span>Entró en la tarjeta</span><b>${usd(st.income.tarjeta)}</b></div>
     </div>
     ${bk.length ? `${secTitle(I.kind === 'ano' ? 'Ganancia neta por mes' : 'Ganancia neta por día')}
     <div class="card chart-card">
       <div class="legend"><span><i class="sw s1"></i>Encargos</span><span><i class="sw s2"></i>Remesas</span></div>
-      <div class="chart-tip">${tip ? `<b>${esc(I.kind === 'ano' ? tip.label : fmtDateLong(tip.from))}</b> · Encargos ${usd(tip.e)} · Remesas ${usd(tip.r)}` : '<span class="dim">Toca una columna para ver sus cifras</span>'}</div>
+      <div class="chart-tip">${tip ? `<b>${esc(I.kind === 'ano' ? tip.label : fmtDateLong(tip.from))}</b> · Encargos ${usd(tip.e)} · Remesas ${usd(tip.r)}${tip.pay ? ` · Pagos −${usd(tip.pay)}` : ''}` : '<span class="dim">Toca una columna para ver sus cifras</span>'}</div>
       ${hasData ? chartSvg(bk) : '<div class="empty-li">No hay movimientos en este periodo</div>'}
-      ${hasData ? `<details class="tbl-details"><summary>Ver como tabla</summary><table class="tbl"><thead><tr><th></th><th>Encargos</th><th>Remesas</th><th>Total</th></tr></thead><tbody>${bk.filter((b) => b.e || b.r).map((b) => `<tr><td>${esc(I.kind === 'ano' ? b.label : fmtDate(b.from))}</td><td>${usd(b.e)}</td><td>${usd(b.r)}</td><td>${usd(b.net)}</td></tr>`).join('')}</tbody></table></details>` : ''}
+      ${hasData ? `<details class="tbl-details"><summary>Ver como tabla</summary><table class="tbl"><thead><tr><th></th><th>Encargos</th><th>Remesas</th>${st.payroll ? '<th>Pagos</th>' : ''}<th>Total</th></tr></thead><tbody>${bk.filter((b) => b.e || b.r || b.pay).map((b) => `<tr><td>${esc(I.kind === 'ano' ? b.label : fmtDate(b.from))}</td><td>${usd(b.e)}</td><td>${usd(b.r)}</td>${st.payroll ? `<td>${b.pay ? `−${usd(b.pay)}` : ''}</td>` : ''}<td>${usd(b.net)}</td></tr>`).join('')}</tbody></table></details>` : ''}
     </div>` : ''}
     ${secTitle('Encargos')}
     <div class="card">
@@ -365,8 +367,7 @@ function viewInformes() {
       ${kv('   de ella: libras / % / otros cargos', `${usd(round2(E.weight - E.shipCost))} / ${usd(E.fee)} / ${usd(E.extras)}`, 'dim')}
       ${Object.entries(E.byMethod).filter(([, x]) => x.count).map(([m, x]) => kv(`   ${methodLabel(m)}: ${x.count} · ${lbs(x.lb)}`, `ganancia ${usd(x.profit)}`, 'dim')).join('')}
       ${st.ex.encargos ? kv('− Gastos de encargos', usd(st.ex.encargos)) : ''}
-      ${st.pay.encargos ? kv('− Trabajadores de encargos', usd(st.pay.encargos)) : ''}
-      ${st.shared ? kv('− Mitad de lo compartido', usd(st.shared / 2)) : ''}
+      ${st.shared ? kv('− Mitad de los gastos compartidos', usd(st.shared / 2)) : ''}
       <div class="divider"></div>
       ${kv('= Ganancia neta de encargos', usd(st.netE), st.netE >= 0 ? 'green big' : 'red big')}
     </div>
@@ -378,12 +379,26 @@ function viewInformes() {
       ${kv('= Comisiones', usd(R.commission), 'strong')}
       ${R.cost ? kv('− Costo de las entregas', usd(R.cost)) : ''}
       ${st.ex.remesas ? kv('− Gastos de remesas', usd(st.ex.remesas)) : ''}
-      ${st.pay.remesas ? kv('− Trabajadores de remesas', usd(st.pay.remesas)) : ''}
-      ${st.shared ? kv('− Mitad de lo compartido', usd(st.shared / 2)) : ''}
+      ${st.shared ? kv('− Mitad de los gastos compartidos', usd(st.shared / 2)) : ''}
       <div class="divider"></div>
       ${kv('= Ganancia neta de remesas', usd(st.netR), st.netR >= 0 ? 'green big' : 'red big')}
       ${R.volume ? kv('Comisión media', pct((R.commission / R.volume) * 100), 'dim') : ''}
     </div>
+    ${st.payroll ? `${secTitle('Pagos a trabajadores')}
+    <div class="card">
+      ${st.byWorker.map((w) => kv(esc(w.name), usd(w.v))).join('')}
+      <div class="divider"></div>
+      ${kv('Total pagado', usd(st.payroll), 'strong')}
+      ${kv('   para qué negocio: encargos / remesas / los dos', `${usd(st.pay.encargos)} / ${usd(st.pay.remesas)} / ${usd(st.pay.ambos)}`, 'dim')}
+    </div>
+    <div class="card">
+      ${kv('Ganancia neta de encargos', usd(st.netE))}
+      ${kv('+ Ganancia neta de remesas', usd(st.netR))}
+      ${kv('− Pagos a trabajadores', usd(st.payroll))}
+      <div class="divider"></div>
+      ${kv('= Ganancia neta de los dos negocios', usd(st.net), st.net >= 0 ? 'green big' : 'red big')}
+    </div>
+    <p class="hint">${icon('info')} Los pagos no se restan de la ganancia de cada negocio, para que veas cuán rentable es cada uno; se restan una sola vez del total.</p>` : ''}
     ${secTitle('Dinero del periodo')}
     <div class="card">
       ${kv('Entró en la tarjeta', usd(st.income.tarjeta))}

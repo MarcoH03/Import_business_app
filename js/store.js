@@ -2,7 +2,7 @@
 // Todo el dinero se lleva en USD, en dos cuentas: la tarjeta de EE. UU. y el efectivo en Cuba.
 // GitHub solo aloja el código: los datos viven en cada teléfono (y, si se activa, en la sincronización).
 
-export const APP_VERSION = '1.2.4';
+export const APP_VERSION = '1.2.5';
 const DB_NAME = 'import-business';
 const DB_STORE = 'kv';
 const LS_KEY = 'import-business-state';
@@ -932,7 +932,7 @@ export function periodRange(kind, anchor) {
   return { from: `${d.getFullYear()}-01-01`, to: `${d.getFullYear()}-12-31`, label: String(d.getFullYear()), prev: `${d.getFullYear() - 1}-01-01`, next: `${d.getFullYear() + 1}-01-01` };
 }
 
-/** Gastos y pagos de un periodo repartidos por negocio («los dos» va a medias). */
+/** Gastos (o pagos) de un periodo por negocio; en los gastos, «los dos» va a medias. */
 function costsByBiz(list) {
   const out = { encargos: 0, remesas: 0, ambos: 0 };
   for (const x of list) out[x.biz in out ? x.biz : 'ambos'] += num(x.amount);
@@ -991,9 +991,14 @@ export function stats(from, to) {
   const payroll = state.payroll.filter((p) => inR(p.date));
   const ex = costsByBiz(expenses);
   const pay = costsByBiz(payroll);
-  const shared = round2(ex.ambos + pay.ambos);
-  const netE = round2(E.profit - ex.encargos - pay.encargos - shared / 2);
-  const netR = round2(R.profit - ex.remesas - pay.remesas - shared / 2);
+  // Los pagos a trabajadores no se cargan a ningún negocio: así la ganancia de cada uno muestra cuán
+  // rentable es. Se restan una sola vez, en la ganancia neta total («para qué negocio» queda como dato).
+  const shared = ex.ambos;
+  const netE = round2(E.profit - ex.encargos - shared / 2);
+  const netR = round2(R.profit - ex.remesas - shared / 2);
+  const payTotal = round2(sum(payroll, (p) => p.amount));
+  const byWorker = new Map();
+  for (const p of payroll) byWorker.set(p.workerId, (byWorker.get(p.workerId) || 0) + num(p.amount));
   const byCat = new Map();
   for (const e of expenses) byCat.set(e.cat, (byCat.get(e.cat) || 0) + num(e.amount));
   // Dinero que entró de clientes en cada cuenta.
@@ -1013,9 +1018,10 @@ export function stats(from, to) {
   return {
     flights,
     E, R, ex, pay, shared, netE, netR,
-    net: round2(netE + netR),
+    net: round2(netE + netR - payTotal),
+    byWorker: [...byWorker.entries()].map(([id, v]) => ({ id, name: workerName(id), v: round2(v) })).sort((a, b) => b.v - a.v),
     expenses: round2(sum(expenses, (e) => e.amount)),
-    payroll: round2(sum(payroll, (p) => p.amount)),
+    payroll: payTotal,
     expenseList: expenses, payrollList: payroll,
     byCat: [...byCat.entries()].map(([cat, v]) => ({ cat, v: round2(v) })).sort((a, b) => b.v - a.v),
     income, out,
@@ -1044,7 +1050,7 @@ export function buckets(kind, from, to) {
   }
   return out.map((b) => {
     const s = stats(b.from, b.to);
-    return { ...b, e: s.netE, r: s.netR, net: s.net };
+    return { ...b, e: s.netE, r: s.netR, pay: s.payroll, net: s.net };
   });
 }
 

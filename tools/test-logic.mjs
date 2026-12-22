@@ -139,6 +139,21 @@ ok('vuelo #9: libras cobradas, pagado y ganancia');
   st.orders.length = 0; st.flights.length = 0; st.capital.length = 0; S.invalidate();
 }
 ok('cuadre del dinero y por cobrar sin los encargos sin comprar');
+// Pagos a trabajadores: se restan una sola vez del total, no de la ganancia de cada negocio.
+{
+  const st = S.state;
+  st.workers.push({ id: 'w1', name: 'Ana', kind: 'trabajador' });
+  st.payroll.push({ id: 'pp1', date: '2026-12-05', workerId: 'w1', amount: 40, account: 'efectivo', biz: 'ambos' }, { id: 'pp2', date: '2026-12-06', workerId: 'w1', amount: 10, account: 'efectivo', biz: 'encargos' });
+  st.expenses.push({ id: 'ee1', date: '2026-12-05', cat: 'Transporte', amount: 6, account: 'efectivo', biz: 'ambos' });
+  st.remits.push({ id: 'rr1', date: '2026-12-01', amount: 100, received: 103, deliverCost: 0, receivedAt: '2026-12-01', deliveredAt: '2026-12-02', recipient: 'X' });
+  const s1 = S.stats('2026-12-01', '2026-12-31');
+  assert.equal(s1.netR, 0, 'remesas: 3 de comisión − 3 de la mitad de los gastos compartidos; sin pagos');
+  assert.equal(s1.netE, -3, 'encargos: solo la mitad de los gastos compartidos');
+  assert.equal(s1.payroll, 50); assert.equal(s1.net, -53);
+  assert.deepEqual(s1.byWorker.map((w) => [w.name, w.v]), [['Ana', 50]]);
+  st.workers.length = 0; st.payroll.length = 0; st.expenses.length = 0; st.remits.length = 0;
+}
+ok('pagos a trabajadores fuera de la ganancia de cada negocio');
 // Lectura de fechas de llegada
 const ref = '2026-10-07';
 assert.equal(S.parseArrival('Arriving Tuesday, October 14', ref), '2026-10-14');

@@ -445,6 +445,11 @@ async function seed(page) {
       await shot('50-informes');
       await page.evaluate(() => window.scrollTo(0, 560));
       await shot('51-informes-negocios');
+      await page.evaluate(() => {
+        const t = [...document.querySelectorAll('.sec-t')].find((e) => e.textContent.trim().startsWith('Pagos a trabajadores'));
+        if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 70);
+      });
+      await shot('51b-informes-pagos');
       await page.evaluate(() => window.scrollTo(0, 1350));
       await shot('52-informes-tiempos');
       await page.evaluate(() => window.scrollTo(0, 0));

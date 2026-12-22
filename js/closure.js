@@ -27,7 +27,7 @@ export function closureText(d, counted = '', note = '') {
   L.push(`  • Encargos: ${usd(st.netE)}${st.E.count ? ` (${n(st.E.count, 'cobrado', 'cobrados')})` : ''}`);
   L.push(`  • Remesas: ${usd(st.netR)}${st.R.count ? ` (${n(st.R.count, 'entregada', 'entregadas')}, ${usd(st.R.volume)})` : ''}`);
   if (st.expenses) L.push(`  Gastos: −${usd(st.expenses)}`);
-  if (st.payroll) L.push(`  Trabajadores: −${usd(st.payroll)}`);
+  if (st.payroll) L.push(`  • Pagos a trabajadores: −${usd(st.payroll)}`);
   L.push('');
   L.push('💰 *Entró hoy*');
   L.push(`  Efectivo: ${usd(st.income.efectivo)} · Tarjeta: ${usd(st.income.tarjeta)}`);
@@ -108,6 +108,7 @@ export function closurePage(date = today()) {
           <div class="kpi hero-kpi ${st.net < 0 ? 'neg' : ''}"><span>Ganancia neta del día</span><b>${usd(st.net)}</b></div>
           <div class="kpi"><span>Encargos</span><b class="${st.netE < 0 ? 'red-t' : ''}">${usd(st.netE)}</b><small class="dim">${n(st.E.count, 'cobrado', 'cobrados')}</small></div>
           <div class="kpi"><span>Remesas</span><b class="${st.netR < 0 ? 'red-t' : ''}">${usd(st.netR)}</b><small class="dim">${n(st.R.count, 'entregada', 'entregadas')}</small></div>
+          ${st.payroll ? `<div class="kpi"><span>Pagos a trabajadores</span><b class="red-t">−${usd(st.payroll)}</b></div>` : ''}
         </div>
         ${secTitle('Ingresos del día')}
         <div class="card">
